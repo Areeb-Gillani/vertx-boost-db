@@ -4,38 +4,51 @@ import io.github.areebgillani.db.boost.DatabaseType;
 import io.vertx.core.json.JsonObject;
 import lombok.Data;
 
+/**
+ * Database configuration holder. Each connection has its own config instance.
+ * This is NOT a singleton - each database connection gets its own configuration.
+ */
 @Data
 public class DatabaseConfig {
-    private static DatabaseConfig instance;
-    public  int DB_PORT;
-    public  int DB_POOL_SIZE;
-    public  String DB_HOST;
-    public  String DB_USERNAME;
-    public  String DB_PASSWORD;
-    public  String DB_NAME;
-    public  DatabaseType DB_TYPE;
-    public  int DB_RETRY_COUNT;
-    public  int DB_RETRY_INTERVAL;
-    public static DatabaseConfig getInstance(JsonObject config){
-        if(instance==null) {
-            instance = new DatabaseConfig(config);
+    public final int DB_PORT;
+    public final int DB_POOL_SIZE;
+    public final String DB_HOST;
+    public final String DB_USERNAME;
+    public final String DB_PASSWORD;
+    public final String DB_NAME;
+    public final DatabaseType DB_TYPE;
+    public final int DB_RETRY_COUNT;
+    public final int DB_RETRY_INTERVAL;
+
+    /**
+     * Creates a new DatabaseConfig from the provided JSON configuration.
+     * @param config JSON object containing database connection parameters
+     * @return new DatabaseConfig instance
+     */
+    public static DatabaseConfig fromConfig(JsonObject config) {
+        return new DatabaseConfig(config);
+    }
+
+    private DatabaseConfig(JsonObject config) {
+        if (config == null) {
+            throw new IllegalArgumentException("Database configuration cannot be null");
         }
-        return instance;
-    }
-    private DatabaseConfig(JsonObject config){
-        setDatabaseConnection(config);
-    }
-    
-    private void setDatabaseConnection(JsonObject config) {
-        DB_PORT = config.getInteger("dbPort");
-        DB_HOST = config.getString("dbHost");
+        DB_PORT = config.getInteger("dbPort", 3306);
+        DB_HOST = config.getString("dbHost", "localhost");
         DB_NAME = config.getString("dbName");
         DB_USERNAME = config.getString("dbUsername");
         DB_PASSWORD = config.getString("dbPassword");
-        DB_POOL_SIZE = config.getInteger("dbConnectionPoolSize");
-        DB_TYPE = DatabaseType.valueOf(config.getString("dbType"));
-        DB_RETRY_COUNT = config.getInteger("dbRetryCount");
-        DB_RETRY_INTERVAL = config.getInteger("dbRetryInterval");
-    }
+        DB_POOL_SIZE = config.getInteger("dbConnectionPoolSize", 10);
+        DB_TYPE = DatabaseType.valueOf(config.getString("dbType", "MYSQL"));
+        DB_RETRY_COUNT = config.getInteger("dbRetryCount", 3);
+        DB_RETRY_INTERVAL = config.getInteger("dbRetryInterval", 1000);
 
+        // Validate required fields
+        if (DB_NAME == null || DB_NAME.isEmpty()) {
+            throw new IllegalArgumentException("Database name (dbName) is required");
+        }
+        if (DB_USERNAME == null) {
+            throw new IllegalArgumentException("Database username (dbUsername) is required");
+        }
+    }
 }

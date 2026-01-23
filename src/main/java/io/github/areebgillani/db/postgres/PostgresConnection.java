@@ -1,29 +1,38 @@
 package io.github.areebgillani.db.postgres;
 
 import io.github.areebgillani.db.utils.AbstractSQLConnection;
-import io.github.areebgillani.db.utils.DatabaseConfig;
 import io.vertx.core.json.JsonObject;
 import io.vertx.pgclient.PgConnectOptions;
 
+/**
+ * PostgreSQL database connection implementation.
+ */
 public class PostgresConnection extends AbstractSQLConnection<PgConnectOptions> {
-    private static PostgresConnection instance;
-    private DatabaseConfig config;
+
     public PostgresConnection(JsonObject config) {
         super(config);
-        this.connectionOptions = getConnectionOption();
     }
 
+    @Override
     protected PgConnectOptions getConnectionOption() {
-        return this.connectionOptions == null ? new PgConnectOptions()
+        if (this.connectionOptions != null) {
+            return this.connectionOptions;
+        }
+        return new PgConnectOptions()
                 .setPort(config.DB_PORT)
                 .setHost(config.DB_HOST)
                 .setDatabase(config.DB_NAME)
                 .setUser(config.DB_USERNAME)
                 .setPassword(config.DB_PASSWORD)
                 .setReconnectAttempts(config.DB_RETRY_COUNT)
-                .setReconnectInterval(config.DB_RETRY_INTERVAL): this.connectionOptions;
+                .setReconnectInterval(config.DB_RETRY_INTERVAL);
     }
+
+    /**
+     * Creates a new PostgresConnection instance.
+     * Note: Each call creates a new connection - use ConnectionManager for pooled connections.
+     */
     public static PostgresConnection getInstance(JsonObject config) {
-        return instance == null ? new PostgresConnection(config) : instance;
+        return new PostgresConnection(config);
     }
 }
