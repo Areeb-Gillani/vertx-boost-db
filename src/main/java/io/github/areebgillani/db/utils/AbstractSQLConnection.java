@@ -11,7 +11,7 @@ import io.vertx.sqlclient.SqlConnectOptions;
  * Abstract base class for SQL database connections.
  * Manages connection pooling and provides lifecycle management.
  */
-public abstract class AbstractSQLConnection<T extends SqlConnectOptions> implements DBConnection<T, Pool> {
+public abstract class AbstractSQLConnection<T extends SqlConnectOptions> implements DBConnection<T, Pool>, DatabaseConnection {
     protected final DatabaseConfig config;
     protected final Vertx vertx;
     protected final PoolOptions poolOptions;

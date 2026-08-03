@@ -4,5 +4,8 @@ public enum DatabaseType {
     MYSQL,
     MSSQL,
     POSTGRESQL,
-    ORACLE
+    ORACLE,
+    DB2,
+    MONGODB,
+    CASSANDRA
 }

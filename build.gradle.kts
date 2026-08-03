@@ -4,12 +4,13 @@ plugins {
 }
 
 group = "io.github.areebgillani"
-version = "1.1.0"
-val vertxVersion = "4.5.8"
+version = "2.1.0"
+val vertxVersion = "5.1.5"
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
 }
 
 publishing {
@@ -38,7 +39,11 @@ dependencies {
     compileOnly("io.vertx:vertx-pg-client:$vertxVersion")
     compileOnly("io.vertx:vertx-oracle-client:$vertxVersion")
     compileOnly("io.vertx:vertx-mssql-client:$vertxVersion")
+    compileOnly("io.vertx:vertx-db2-client:$vertxVersion")
+    compileOnly("io.vertx:vertx-mongo-client:$vertxVersion")
+    compileOnly("io.vertx:vertx-cassandra-client:$vertxVersion")
     implementation("io.vertx:vertx-sql-client-templates:$vertxVersion")
-    compileOnly("org.projectlombok:lombok:1.18.30")
-    annotationProcessor("org.projectlombok:lombok:1.18.30")
+    implementation("io.vertx:vertx-core-logging:$vertxVersion")
+    compileOnly("org.projectlombok:lombok:1.18.46")
+    annotationProcessor("org.projectlombok:lombok:1.18.46")
 }

@@ -1,13 +1,16 @@
 package io.github.areebgillani.db.boost;
 
+import io.github.areebgillani.db.cassandra.CassandraConnection;
+import io.github.areebgillani.db.db2.DB2Connection;
+import io.github.areebgillani.db.mongo.MongoConnection;
 import io.github.areebgillani.db.mssql.MSSQLConnection;
 import io.github.areebgillani.db.mysql.MySQLConnection;
 import io.github.areebgillani.db.oracle.OracleConnection;
 import io.github.areebgillani.db.postgres.PostgresConnection;
-import io.github.areebgillani.db.utils.AbstractSQLConnection;
+import io.github.areebgillani.db.utils.DatabaseConnection;
 import io.vertx.core.Future;
-import io.vertx.core.impl.logging.Logger;
-import io.vertx.core.impl.logging.LoggerFactory;
+import io.vertx.core.internal.logging.Logger;
+import io.vertx.core.internal.logging.LoggerFactory;
 import io.vertx.core.json.JsonObject;
 
 import java.util.ArrayList;
@@ -21,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class ConnectionManager {
     private static final Logger logger = LoggerFactory.getLogger(ConnectionManager.class);
-    private static final ConcurrentHashMap<String, AbstractSQLConnection<?>> dbConnectionMap = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, DatabaseConnection> dbConnectionMap = new ConcurrentHashMap<>();
 
     private ConnectionManager() {
         // Private constructor to prevent instantiation
@@ -30,7 +33,7 @@ public class ConnectionManager {
     /**
      * Creates a new database connection based on the configuration.
      */
-    private static AbstractSQLConnection<?> createDatabaseConnection(String connectionName, JsonObject config) {
+    private static DatabaseConnection createDatabaseConnection(String connectionName, JsonObject config) {
         JsonObject dbConnections = config.getJsonObject("dbConnections");
         if (dbConnections == null) {
             throw new IllegalArgumentException("Missing 'dbConnections' in configuration");
@@ -50,7 +53,7 @@ public class ConnectionManager {
         try {
             dbType = DatabaseType.valueOf(dbTypeStr.toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Invalid database type: " + dbTypeStr + ". Supported types: MYSQL, POSTGRESQL, ORACLE, MSSQL");
+            throw new IllegalArgumentException("Invalid database type: " + dbTypeStr + ". Supported types: MYSQL, POSTGRESQL, ORACLE, MSSQL, DB2, MONGODB, CASSANDRA");
         }
 
         logger.info("Creating database connection: " + connectionName + " (type: " + dbType + ")");
@@ -60,6 +63,9 @@ public class ConnectionManager {
             case MYSQL -> MySQLConnection.getInstance(conf);
             case ORACLE -> OracleConnection.getInstance(conf);
             case MSSQL -> MSSQLConnection.getInstance(conf);
+            case DB2 -> DB2Connection.getInstance(conf);
+            case MONGODB -> MongoConnection.getInstance(conf);
+            case CASSANDRA -> CassandraConnection.getInstance(conf);
         };
     }
 
@@ -72,7 +78,7 @@ public class ConnectionManager {
      * @return The database connection
      */
     @SuppressWarnings("unchecked")
-    public static <T extends AbstractSQLConnection<?>> T getDBConnection(String connectionName, JsonObject config) {
+    public static <T extends DatabaseConnection> T getDBConnection(String connectionName, JsonObject config) {
         return (T) dbConnectionMap.computeIfAbsent(connectionName, key -> createDatabaseConnection(key, config));
     }
 
@@ -90,7 +96,7 @@ public class ConnectionManager {
      * @return Future that completes when the connection is closed
      */
     public static Future<Void> removeConnection(String connectionName) {
-        AbstractSQLConnection<?> connection = dbConnectionMap.remove(connectionName);
+        DatabaseConnection connection = dbConnectionMap.remove(connectionName);
         if (connection != null) {
             logger.info("Closing database connection: " + connectionName);
             return connection.close();
@@ -109,7 +115,7 @@ public class ConnectionManager {
         List<Future<Void>> closeFutures = new ArrayList<>();
 
         for (String connectionName : dbConnectionMap.keySet()) {
-            AbstractSQLConnection<?> connection = dbConnectionMap.remove(connectionName);
+            DatabaseConnection connection = dbConnectionMap.remove(connectionName);
             if (connection != null) {
                 closeFutures.add(connection.close());
             }
