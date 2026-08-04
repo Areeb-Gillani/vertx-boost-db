@@ -70,11 +70,16 @@ public class CassandraCrudRepository<T> implements CassandraRepository<T> {
         databaseConnection.getClient()
                 .executeWithFullFetch(SimpleStatement.newInstance(query, params))
                 .onSuccess(rows -> {
-                    List<T> list = new ArrayList<>();
-                    for (Row row : rows) {
-                        list.add(mapper.apply(row));
+                    try {
+                        List<T> list = new ArrayList<>();
+                        for (Row row : rows) {
+                            list.add(mapper.apply(row));
+                        }
+                        promise.complete(list);
+                    } catch (Exception e) {
+                        logger.error("Read result mapping failed: " + e.getMessage(), e);
+                        promise.fail(e);
                     }
-                    promise.complete(list);
                 })
                 .onFailure(err -> {
                     logger.error("Read operation failed: " + err.getMessage(), err);
@@ -102,11 +107,16 @@ public class CassandraCrudRepository<T> implements CassandraRepository<T> {
         databaseConnection.getClient()
                 .executeWithFullFetch(SimpleStatement.newInstance(query, params))
                 .onSuccess(rows -> {
-                    List<JsonObject> list = new ArrayList<>();
-                    for (Row row : rows) {
-                        list.add(rowToJson(row));
+                    try {
+                        List<JsonObject> list = new ArrayList<>();
+                        for (Row row : rows) {
+                            list.add(rowToJson(row));
+                        }
+                        promise.complete(list);
+                    } catch (Exception e) {
+                        logger.error("Read (JsonObject) result processing failed: " + e.getMessage(), e);
+                        promise.fail(e);
                     }
-                    promise.complete(list);
                 })
                 .onFailure(err -> {
                     logger.error("Read (JsonObject) operation failed: " + err.getMessage(), err);

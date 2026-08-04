@@ -65,11 +65,16 @@ public class CrudRepository<T> implements Repository<T> {
                 .mapTo(mapper)
                 .execute(params != null ? params : new HashMap<>())
                 .onSuccess(result -> {
-                    List<T> list = new ArrayList<>();
-                    for (T t : result) {
-                        list.add(t);
+                    try {
+                        List<T> list = new ArrayList<>();
+                        for (T t : result) {
+                            list.add(t);
+                        }
+                        promise.complete(list);
+                    } catch (Exception e) {
+                        logger.error("Read result processing failed: " + e.getMessage(), e);
+                        promise.fail(e);
                     }
-                    promise.complete(list);
                 })
                 .onFailure(err -> {
                     logger.error("Read operation failed: " + err.getMessage(), err);
@@ -99,11 +104,16 @@ public class CrudRepository<T> implements Repository<T> {
                 .forQuery(databaseConnection.getClient(), query)
                 .execute(params != null ? params : new HashMap<>())
                 .onSuccess(result -> {
-                    List<Row> list = new ArrayList<>();
-                    for (Row row : result) {
-                        list.add(row);
+                    try {
+                        List<Row> list = new ArrayList<>();
+                        for (Row row : result) {
+                            list.add(row);
+                        }
+                        promise.complete(list);
+                    } catch (Exception e) {
+                        logger.error("ReadRows result processing failed: " + e.getMessage(), e);
+                        promise.fail(e);
                     }
-                    promise.complete(list);
                 })
                 .onFailure(err -> {
                     logger.error("ReadRows operation failed: " + err.getMessage(), err);
@@ -119,11 +129,16 @@ public class CrudRepository<T> implements Repository<T> {
                 .forQuery(databaseConnection.getClient(), query)
                 .execute(params != null ? params : new HashMap<>())
                 .onSuccess(result -> {
-                    List<JsonObject> list = new ArrayList<>();
-                    for (Row row : result) {
-                        list.add(row.toJson());
+                    try {
+                        List<JsonObject> list = new ArrayList<>();
+                        for (Row row : result) {
+                            list.add(row.toJson());
+                        }
+                        promise.complete(list);
+                    } catch (Exception e) {
+                        logger.error("Read (JsonObject) result processing failed: " + e.getMessage(), e);
+                        promise.fail(e);
                     }
-                    promise.complete(list);
                 })
                 .onFailure(err -> {
                     logger.error("Read (JsonObject) operation failed: " + err.getMessage(), err);

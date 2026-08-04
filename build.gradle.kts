@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "io.github.areebgillani"
-version = "2.1.0"
+version = "2.1.1"
 val vertxVersion = "5.1.5"
 
 java {

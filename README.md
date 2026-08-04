@@ -34,7 +34,7 @@ allprojects {
 #### build.gradle
 ```kotlin
 dependencies {
-  implementation ("com.github.Areeb-Gillani:vertx-boost-db:2.1.0")
+  implementation ("com.github.Areeb-Gillani:vertx-boost-db:2.1.1")
 }
 ```
 #### pom.xml
@@ -44,7 +44,7 @@ dependencies {
 	<dependency>
 	    <groupId>com.github.Areeb-Gillani</groupId>
 	    <artifactId>vertx-boost-db</artifactId>
-	    <version>2.1.0</version>
+	    <version>2.1.1</version>
 	</dependency>
 </dependencies>
 ```

@@ -72,11 +72,16 @@ public class MongoCrudRepository<T> implements MongoRepository<T> {
         databaseConnection.getClient()
                 .find(collection, query != null ? query : new JsonObject())
                 .onSuccess(documents -> {
-                    List<T> list = new ArrayList<>();
-                    for (JsonObject document : documents) {
-                        list.add(document.mapTo(type));
+                    try {
+                        List<T> list = new ArrayList<>();
+                        for (JsonObject document : documents) {
+                            list.add(document.mapTo(type));
+                        }
+                        promise.complete(list);
+                    } catch (Exception e) {
+                        logger.error("Read result mapping failed: " + e.getMessage(), e);
+                        promise.fail(e);
                     }
-                    promise.complete(list);
                 })
                 .onFailure(err -> {
                     logger.error("Read operation failed: " + err.getMessage(), err);
